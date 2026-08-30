@@ -1,0 +1,41 @@
+src/project_mcp/file_tools.py
+  s_700a2f1ae0a122::t_b8b54565de20ea 1-46
+tests/test_file_tools.py
+  s_700a2f1ae0a122::t_89dc1da5e5c2a0 1-50
+tests/test_git_tools.py
+  s_700a2f1ae0a122::t_eb8ee36c628d7b 1-21,23-33,36-48
+  s_700a2f1ae0a122::t_257fe64140c7db 22,34-35
+.python-version
+  s_700a2f1ae0a122::t_8abb9bce0f78da 1
+examples/langgraph_client.py
+  s_700a2f1ae0a122::t_e417c3216490d6 1-33
+src/project_mcp/__init__.py
+  s_700a2f1ae0a122::t_a9ace8c2e8ae16 1
+pyproject.toml
+  s_700a2f1ae0a122::t_8abb9bce0f78da 1-6
+  s_700a2f1ae0a122::t_19dce162db640c 7,9-20
+  s_700a2f1ae0a122::t_0f67be23a1730d 8
+  s_700a2f1ae0a122::t_19240f89748cb5 21-25
+src/project_mcp/server.py
+  s_700a2f1ae0a122::t_42b81c67675afb 1-27
+src/project_mcp/git_tools.py
+  s_700a2f1ae0a122::t_e0407e536b5a65 1-71
+uv.lock
+  s_700a2f1ae0a122::t_7ea37ea21597b3 1-749
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.0",
+  "base_commit_sha": "d4aa992a85e4e3fe8746efa0388d2d232190ab2a",
+  "prompts": {},
+  "sessions": {
+    "s_700a2f1ae0a122": {
+      "agent_id": {
+        "tool": "opencode",
+        "id": "ses_fafe1a020ffeA7E0Ok2wx8p4Vp",
+        "model": "big-pickle"
+      },
+      "human_author": "prashant <pchaturvedi@g2.com>"
+    }
+  }
+}
