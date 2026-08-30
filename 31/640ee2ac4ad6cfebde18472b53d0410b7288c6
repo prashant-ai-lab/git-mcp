@@ -1,0 +1,19 @@
+README.md
+  s_700a2f1ae0a122::t_7156c0adb8c16a 2-62
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.0",
+  "base_commit_sha": "31640ee2ac4ad6cfebde18472b53d0410b7288c6",
+  "prompts": {},
+  "sessions": {
+    "s_700a2f1ae0a122": {
+      "agent_id": {
+        "tool": "opencode",
+        "id": "ses_fafe1a020ffeA7E0Ok2wx8p4Vp",
+        "model": "big-pickle"
+      },
+      "human_author": "prashant <pchaturvedi@g2.com>"
+    }
+  }
+}
