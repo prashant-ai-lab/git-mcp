@@ -10,6 +10,9 @@ mcp = FastMCP("project-mcp")
 mcp.tool()(git_tools.get_status)
 mcp.tool()(git_tools.get_log)
 mcp.tool()(git_tools.get_branches)
+mcp.tool()(git_tools.git_add)
+mcp.tool()(git_tools.git_commit)
+mcp.tool()(git_tools.git_push)
 mcp.tool()(git_tools.create_commit)
 
 # --- File tools ---

@@ -69,3 +69,47 @@ def create_commit(
         raise ValueError("commit message is required")
     commit = repo.index.commit(message)
     return {"hash": commit.hexsha, "short_hash": commit.hexsha[:8], "message": message}
+
+
+def git_add(
+    repo_path: str | None = None,
+    paths: list[str] | None = None,
+    add_all: bool = False,
+) -> dict[str, Any]:
+    """Stage changes. Either explicit paths or add_all=True for everything."""
+    repo = resolve_repo(repo_path)
+    root = Path(repo.working_dir)
+    if add_all:
+        repo.git.add(A=True)
+        return {"added": "all", "repo": str(root)}
+    if paths:
+        repo.index.add(paths)
+        return {"added": paths, "repo": str(root)}
+    raise ValueError("provide paths or set add_all=True")
+
+
+def git_commit(repo_path: str | None = None, message: str = "") -> dict[str, Any]:
+    """Create a commit from currently staged changes."""
+    repo = resolve_repo(repo_path)
+    if not message:
+        raise ValueError("commit message is required")
+    commit = repo.index.commit(message)
+    return {"hash": commit.hexsha, "short_hash": commit.hexsha[:8], "message": message}
+
+
+def git_push(
+    repo_path: str | None = None,
+    remote: str = "origin",
+    branch: str | None = None,
+) -> dict[str, Any]:
+    """Push the current branch to a remote."""
+    repo = resolve_repo(repo_path)
+    if branch is None:
+        branch = repo.active_branch.name
+    info = repo.remote(remote).push(branch)
+    return {
+        "remote": remote,
+        "branch": branch,
+        "pushed": bool(info),
+        "summary": str(info[-1]) if info else "no-op",
+    }

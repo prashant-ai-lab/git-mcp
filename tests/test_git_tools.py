@@ -42,6 +42,27 @@ def test_create_commit(repo: Repo, tmp_path: Path):
     assert repo.head.commit.message.strip() == "update"
 
 
+def test_git_add_stages_paths(repo: Repo, tmp_path: Path):
+    (tmp_path / "b.txt").write_text("b")
+    result = git_tools.git_add(str(tmp_path), paths=["b.txt"])
+    assert result["added"] == ["b.txt"]
+    assert ("b.txt", 0) in repo.index.entries
+
+
+def test_git_add_all(repo: Repo, tmp_path: Path):
+    (tmp_path / "c.txt").write_text("c")
+    git_tools.git_add(str(tmp_path), add_all=True)
+    assert ("c.txt", 0) in repo.index.entries
+
+
+def test_git_commit(repo: Repo, tmp_path: Path):
+    (tmp_path / "d.txt").write_text("d")
+    repo.index.add(["d.txt"])
+    result = git_tools.git_commit(str(tmp_path), message="staged only")
+    assert repo.head.commit.message.strip() == "staged only"
+    assert result["short_hash"]
+
+
 def test_resolve_repo_non_repo(tmp_path: Path):
     os.chdir(tmp_path)
     with pytest.raises(ValueError):
