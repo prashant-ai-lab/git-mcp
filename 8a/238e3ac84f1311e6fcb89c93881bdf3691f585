@@ -1,0 +1,23 @@
+src/project_mcp/server.py
+  s_700a2f1ae0a122::t_e11aaaa365d3c0 3,7
+pyproject.toml
+  s_700a2f1ae0a122::t_45f6b044f145c9 8
+uv.lock
+  s_700a2f1ae0a122::t_33085290abd10d 210,250-251,255,257,259,263-264,267-269,271-272,274,276,280-281,283,285,335,339,341-342,353,355-380,712-720
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.0",
+  "base_commit_sha": "8a238e3ac84f1311e6fcb89c93881bdf3691f585",
+  "prompts": {},
+  "sessions": {
+    "s_700a2f1ae0a122": {
+      "agent_id": {
+        "tool": "opencode",
+        "id": "ses_fafe1a020ffeA7E0Ok2wx8p4Vp",
+        "model": "big-pickle"
+      },
+      "human_author": "prashant <pchaturvedi@g2.com>"
+    }
+  }
+}
