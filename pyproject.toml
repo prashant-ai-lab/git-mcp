@@ -5,7 +5,7 @@ description = "An MCP server that lets an AI agent inspect and interact with a l
 readme = "README.md"
 requires-python = ">=3.12"
 dependencies = [
-    "mcp>=1.0.0,<2",
+    "mcp>=2,<3",
     "gitpython>=3.1.43",
 ]
 

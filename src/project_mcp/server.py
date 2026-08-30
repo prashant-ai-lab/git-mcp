@@ -1,10 +1,10 @@
 """MCP server wiring for project-mcp."""
 
-from mcp.server.fastmcp import FastMCP
+from mcp.server.mcpserver import MCPServer
 
 from project_mcp import file_tools, git_tools
 
-mcp = FastMCP("project-mcp")
+mcp = MCPServer("project-mcp", version="0.1.0")
 
 # --- Git tools ---
 mcp.tool()(git_tools.get_status)
