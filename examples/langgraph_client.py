@@ -1,33 +1,49 @@
-"""Minimal LangGraph client for project-mcp using a local/small open-source model.
+"""Minimal LangGraph client for project-mcp.
 
-Requires an LLM endpoint that speaks the OpenAI-compatible /v1/chat/completions
-API (e.g. a Hugging Face Inference Endpoint with provider "OpenAI", llama.cpp
-server, vLLM, or litellm).
+Spawns the MCP server over stdio and lets an LLM call its tools via LangGraph.
 
-Env vars:
-    MODEL_URL   e.g. https://<your-endpoint>.us-east-1.aws.endpoints.huggingface.cloud/v1
-    MODEL_NAME  model id to request (optional; some endpoints ignore it)
-    API_TOKEN   bearer token (HF_TOKEN for HF endpoints). Optional for local servers.
+By default this talks to OpenRouter (any model); it also works with any
+OpenAI-compatible /v1/chat/completions endpoint by setting MODEL_URL.
 
-Example:
-    MODEL_URL=https://.../v1 API_TOKEN=hf_xxx uv run python examples/langgraph_client.py
+Config comes from `.env` (see `.env.example`) or these env vars:
+    API_TOKEN   your OpenRouter API key (or bearer token for other endpoints)
+    MODEL_URL   OpenAI-compatible base URL (default: https://openrouter.ai/api/v1)
+    MODEL_NAME  model id, e.g. openrouter/free (default: openrouter/free)
+
+Usage:
+    uv run python examples/langgraph_client.py "What is the current git status?"
+    # no arg -> prompts interactively
 """
 
 import os
+import sys
+from pathlib import Path
 
+from dotenv import load_dotenv
 from langchain_mcp_adapters.client import MultiServerMCPClient
 from langchain_openai import ChatOpenAI
 from langgraph.prebuilt import create_react_agent
 
+load_dotenv(Path(__file__).resolve().parent.parent / ".env")
+
+OPENROUTER_URL = "https://openrouter.ai/api/v1"
+DEFAULT_MODEL = "openrouter/free"
+
 
 def make_model() -> ChatOpenAI:
-    url = os.environ["MODEL_URL"]
     return ChatOpenAI(
-        base_url=url,
-        api_key=os.environ.get("API_TOKEN", "not-needed"),
-        model=os.environ.get("MODEL_NAME", ""),
+        base_url=os.environ.get("MODEL_URL", OPENROUTER_URL),
+        api_key=os.environ["API_TOKEN"],
+        model=os.environ.get("MODEL_NAME", DEFAULT_MODEL),
         temperature=0,
     )
+
+
+def get_user_input() -> str:
+    question = " ".join(sys.argv[1:]).strip()
+    if question:
+        return question
+    return input("Ask about the repo: ").strip()
 
 
 async def main() -> None:
@@ -44,8 +60,9 @@ async def main() -> None:
 
     agent = create_react_agent(model=make_model(), tools=tools)
 
+    question = get_user_input()
     result = await agent.ainvoke(
-        {"messages": [{"role": "user", "content": "What is the current git status?"}]}
+        {"messages": [{"role": "user", "content": question}]}
     )
     print(result["messages"][-1].content)
 

@@ -10,6 +10,7 @@ dependencies = [
     "langgraph>=1.2.11",
     "langchain-mcp-adapters>=0.3.0",
     "langchain-openai>=1.6.0",
+    "python-dotenv>=1.2.3",
 ]
 
 [project.scripts]
@@ -25,4 +26,5 @@ packages = ["src/project_mcp"]
 [dependency-groups]
 dev = [
     "pytest>=9.1.1",
+    "pytest-asyncio>=1.4.0",
 ]

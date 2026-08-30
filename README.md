@@ -45,22 +45,34 @@ uv run python -m project_mcp.server
 
 `examples/langgraph_client.py` is a LangGraph agent that spawns this MCP server over stdio and lets a model call its tools.
 
-It works with **any OpenAI-compatible `/v1/chat/completions` endpoint** — no OpenAI API key required. Great for small open-source models served locally or via Hugging Face Inference Endpoints (endpoint provider: OpenAI).
+It defaults to **OpenRouter** (no OpenAI key needed) and also works with any OpenAI-compatible `/v1/chat/completions` endpoint (Hugging Face Inference Endpoints, llama.cpp, vLLM, LiteLLM).
 
-Set these env vars, then run:
+### Configure
+
+Copy the template and set your key:
 
 ```bash
-MODEL_URL=https://<your-endpoint>/v1 \
-MODEL_NAME=my-model              \ # optional
-API_TOKEN=hf_xxx                 \ # optional; HF_TOKEN for HF endpoints
+cp .env.example .env
+# edit .env -> set API_TOKEN (required)
+```
+
+`.env` is loaded from the project root (it is gitignored). Settings (see `.env.example`):
+
+- `API_TOKEN` — your OpenRouter API key (`https://openrouter.ai/keys`), or the bearer token for another endpoint.
+- `MODEL_URL` — OpenAI-compatible base URL. Defaults to `https://openrouter.ai/api/v1`; override for HF endpoints, llama.cpp (`http://localhost:8080/v1`), vLLM (`http://localhost:8000/v1`), LiteLLM, etc.
+- `MODEL_NAME` — model id, e.g. `openai/gpt-4o-mini`.
+
+Then run:
+
+```bash
 uv run python examples/langgraph_client.py
 ```
 
-Examples that work with `MODEL_URL`:
-- **Hugging Face Inference Endpoint** — create an endpoint with provider *OpenAI*; use its `.../v1` URL and your `HF_TOKEN`.
-- **llama.cpp server** — run with `-–api` for OpenAI-compat, use `http://localhost:8080/v1`.
-- **vLLM** — `http://localhost:8000/v1`.
-- **LiteLLM proxy** — point at your local proxy URL.
+or override per-run:
+
+```bash
+API_TOKEN=sk-or-... MODEL_NAME=openai/gpt-4o-mini uv run python examples/langgraph_client.py
+```
 
 The client uses `langchain-mcp-adapters` to connect, so it stays on MCP SDK v1 (`mcp<2`).
 
@@ -76,4 +88,5 @@ Layout:
 src/project_mcp/       package source (server, git_tools, file_tools)
 tests/                 pytest tests
 examples/              sample LangGraph client
+.env.example           model endpoint config template
 ```
