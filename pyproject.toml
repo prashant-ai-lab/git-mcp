@@ -5,8 +5,11 @@ description = "An MCP server that lets an AI agent inspect and interact with a l
 readme = "README.md"
 requires-python = ">=3.12"
 dependencies = [
-    "mcp>=2,<3",
+    "mcp>=1.0.0,<2",
     "gitpython>=3.1.43",
+    "langgraph>=1.2.11",
+    "langchain-mcp-adapters>=0.3.0",
+    "langchain-openai>=1.6.0",
 ]
 
 [project.scripts]

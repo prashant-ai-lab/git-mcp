@@ -13,16 +13,18 @@ An MCP server that lets an AI agent inspect and interact with a local Git reposi
 uv sync
 ```
 
-## Run
+This installs both the server and its LangGraph client dependencies.
+
+## Run the server
 
 ```bash
 uv run project-mcp
 ```
 
-Or with stdio transport for an MCP client:
+Or as a stdio MCP server (what MCP clients spawn):
 
 ```bash
-uv run project-mcp
+uv run python -m project_mcp.server
 ```
 
 ## Tools
@@ -39,13 +41,28 @@ uv run project-mcp
 - `write_file` — write content to a file
 - `file_info` — size, type, and modification metadata
 
-## Example client
+## Example: LangGraph client with a small open-source model
 
-See `examples/langgraph_client.py` for a LangGraph agent that calls this MCP server over stdio:
+`examples/langgraph_client.py` is a LangGraph agent that spawns this MCP server over stdio and lets a model call its tools.
+
+It works with **any OpenAI-compatible `/v1/chat/completions` endpoint** — no OpenAI API key required. Great for small open-source models served locally or via Hugging Face Inference Endpoints (endpoint provider: OpenAI).
+
+Set these env vars, then run:
 
 ```bash
-uv run --with "langchain-mcp-adapters langgraph langchain-openai" python examples/langgraph_client.py
+MODEL_URL=https://<your-endpoint>/v1 \
+MODEL_NAME=my-model              \ # optional
+API_TOKEN=hf_xxx                 \ # optional; HF_TOKEN for HF endpoints
+uv run python examples/langgraph_client.py
 ```
+
+Examples that work with `MODEL_URL`:
+- **Hugging Face Inference Endpoint** — create an endpoint with provider *OpenAI*; use its `.../v1` URL and your `HF_TOKEN`.
+- **llama.cpp server** — run with `-–api` for OpenAI-compat, use `http://localhost:8080/v1`.
+- **vLLM** — `http://localhost:8000/v1`.
+- **LiteLLM proxy** — point at your local proxy URL.
+
+The client uses `langchain-mcp-adapters` to connect, so it stays on MCP SDK v1 (`mcp<2`).
 
 ## Development
 
@@ -58,5 +75,5 @@ Layout:
 ```
 src/project_mcp/       package source (server, git_tools, file_tools)
 tests/                 pytest tests
-examples/              sample MCP client
+examples/              sample LangGraph client
 ```
