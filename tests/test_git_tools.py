@@ -1,0 +1,48 @@
+import os
+from pathlib import Path
+
+import pytest
+from git import Repo
+
+from project_mcp import git_tools
+
+
+@pytest.fixture()
+def repo(tmp_path: Path) -> Repo:
+    r = Repo.init(tmp_path)
+    (tmp_path / "file.txt").write_text("hello")
+    r.index.add(["file.txt"])
+    r.index.commit("initial")
+    return r
+
+
+def test_get_status(repo: Repo, tmp_path: Path):
+    (tmp_path / "new.txt").write_text("x")
+    status = git_tools.get_status(str(tmp_path))
+    assert status["branch"] == "main"
+    assert any(c["path"] == "new.txt" and c["change_type"] == "untracked" for c in status["changes"])
+
+
+def test_get_log(repo: Repo, tmp_path: Path):
+    log = git_tools.get_log(str(tmp_path), count=5)
+    assert len(log) == 1
+    assert log[0]["message"] == "initial"
+
+
+def test_get_branches(repo: Repo, tmp_path: Path):
+    branches = git_tools.get_branches(str(tmp_path))
+    assert branches["current"] == "main"
+    assert "main" in branches["local"]
+
+
+def test_create_commit(repo: Repo, tmp_path: Path):
+    (tmp_path / "file.txt").write_text("hello world")
+    result = git_tools.create_commit(str(tmp_path), message="update")
+    assert result["message"] == "update"
+    assert repo.head.commit.message.strip() == "update"
+
+
+def test_resolve_repo_non_repo(tmp_path: Path):
+    os.chdir(tmp_path)
+    with pytest.raises(ValueError):
+        git_tools.resolve_repo()
