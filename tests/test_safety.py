@@ -30,6 +30,7 @@ def test_rule_classifier_labels_every_tool():
     assert clf.classify("get_status", {}) is IntentKind.READ
     assert clf.classify("get_log", {"count": 3}) is IntentKind.READ
     assert clf.classify("get_branches", {}) is IntentKind.READ
+    assert clf.classify("git_diff", {"staged": True}) is IntentKind.READ
     assert clf.classify("list_dir", {}) is IntentKind.READ
     assert clf.classify("read_file", {"path": "x"}) is IntentKind.READ
     assert clf.classify("file_info", {"path": "x"}) is IntentKind.READ

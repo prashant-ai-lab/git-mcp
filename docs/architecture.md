@@ -30,7 +30,7 @@ flowchart TD
         E -->|"denial fed back"| A
     end
     subgraph SERVER["project_mcp.server · FastMCP (stdio)"]
-        F["git_tools<br/>status · log · branches · add · commit · push"]
+        F["git_tools<br/>status · log · branches · diff · add · commit · push"]
         G["file_tools<br/>list · read · write · info"]
     end
     D --> F
@@ -61,7 +61,7 @@ flowchart TD
                ▼                                               │
 ┌─────────────────────────────────────────────┐                 │
 │  project_mcp.server (FastMCP, stdio)         │                 │
-│   git_tools: status/log/branches/add/        │                 │
+│   git_tools: status/log/branches/diff/add/   │                 │
 │              commit/push/create_commit       │                 │
 │   file_tools: list/read/write/info           │                 │
 └─────────────────────────────────────────────┘                 │
@@ -76,9 +76,10 @@ flowchart TD
 | Module | Responsibility |
 |--------|----------------|
 | `src/project_mcp/server.py` | FastMCP wiring; registers git + file tools |
-| `src/project_mcp/git_tools.py` | GitPython wrappers: status, log, branches, add, commit, push |
+| `src/project_mcp/git_tools.py` | GitPython wrappers: status, log, branches, diff, add, commit, push |
 | `src/project_mcp/file_tools.py` | Filesystem tools, rooted at the process working directory |
 | `src/project_mcp/safety.py` | `IntentClassifier`, `PermissionGate`, `Decision`, policy tables |
+| `src/project_mcp/observability.py` | Optional Opik wiring: `main-llm` trace tag, `security` guardrail spans |
 | `examples/langgraph_client_v2.py` | Plain unguarded LangGraph agent (read-only baseline) |
 | `examples/langgraph_client_v3.py` | Guarded agent: classifier + gate in the loop |
 | `tests/` | Unit tests (safety, git, file tools) + stdio MCP integration |
@@ -159,6 +160,19 @@ required, is injected via `prompt=` so tests never block on stdin.
 LangGraph executes the guard node's tool calls sequentially per step. Each tool
 call is classified and gated before execution; a denied call never reaches the
 server.
+
+## Observability
+
+When `OPIK_API_KEY` / `OPIK_URL` is set, the v3 client reports to **Opik**:
+
+| What | How | Tags |
+|------|-----|------|
+| Full agent run | `OpikTracer` attached to `ainvoke` callbacks | `main-llm` |
+| Each gate decision | `start_as_current_span(type="guardrail")` around `PermissionGate.check` | `security` |
+
+Gate spans carry `{tool, args}` as input and `{intent, permission, allowed,
+reason}` as output, so block/deny events are searchable in one tag. All wrappers
+are no-ops when tracing is disabled (`tests/test_observability.py`).
 
 ## Testing
 

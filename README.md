@@ -36,6 +36,7 @@ You can attach any MCP client — e.g. **MCP Inspector** (`npx @modelcontextprot
 - `get_status` — current branch and working-tree changes
 - `get_log` — recent commit history
 - `get_branches` — local and remote branches
+- `git_diff` — working-tree / staged / between-commit diffs
 - `git_add` — stage changes (explicit paths or all)
 - `git_commit` — commit staged changes
 - `git_push` — push the current branch to a remote
@@ -133,6 +134,26 @@ uv run python examples/langgraph_client_v3.py "Push to origin" --allow-push     
 The gate lives in the client (the standard-official place for interactive
 approval). The same `IntentClassifier` / `PermissionGate` classes are reusable:
 wire them into any agent loop, or point `--yes` at a non-interactive CI run.
+
+### Observability (Opik)
+
+Set `OPIK_API_KEY` in `.env` (or `OPIK_URL` for a self-hosted Opik server) and
+the v3 agent auto-instruments **Comet Opik**:
+
+- Every LangGraph run is a trace tagged **`main-llm`** — agent reasoning +
+  MCP tool inputs/outputs.
+- Every gate decision is a **`guardrail`**-typed span tagged **`security`** with
+  `{tool, args}` as input and `{intent, permission, allowed, reason}` as output.
+
+```bash
+uv add opik          # dependency already in pyproject.toml
+cp .env.example .env # already done? set OPIK_API_KEY
+uv run python examples/langgraph_client_v3.py "What changed?"   # -> logged to Opik
+```
+
+Disable tracing per-run with `--no-trace`. If neither `OPIK_API_KEY` nor
+`OPIK_URL` is set, every observability helper is a no-op and the agent runs
+identically (zero added latency/calls).
 
 ## Development
 

@@ -11,14 +11,17 @@ reach the MCP server:
       push          -> BLOCKED (only --allow-push unlocks it)
 
 Config comes from `.env` (see `.env.example`) or these env vars:
-    API_TOKEN   your OpenRouter API key (or bearer token for other endpoints)
-    MODEL_URL   OpenAI-compatible base URL (default: https://openrouter.ai/api/v1)
-    MODEL_NAME  model id (default: openrouter/free)
+    API_TOKEN      your OpenRouter API key (or bearer token for other endpoints)
+    MODEL_URL      OpenAI-compatible base URL (default: https://openrouter.ai/api/v1)
+    MODEL_NAME     model id (default: openrouter/free)
+    OPIK_API_KEY   Comet Opik observability (tracing: main-llm + security tags)
+    OPIK_URL       optional self-hosted Opik server; default is Comet cloud
 
 Usage:
     uv run python examples/langgraph_client_v3.py "What is the current git status?"
     uv run python examples/langgraph_client_v3.py "Add file.txt and commit it" --yes
     uv run python examples/langgraph_client_v3.py "Push to origin" --allow-push
+    # tracing: set OPIK_API_KEY in .env (auto-on); --no-trace disables it
     # no arg -> prompts interactively
 """
 
@@ -35,6 +38,7 @@ from langchain_openai import ChatOpenAI
 from langgraph.graph import END, START, StateGraph
 from langgraph.graph.message import add_messages
 
+from project_mcp import observability
 from project_mcp.safety import IntentClassifier, PermissionGate
 
 load_dotenv(Path(__file__).resolve().parent.parent / ".env")
@@ -89,7 +93,20 @@ async def build_agent(gate: PermissionGate):
             args = call.get("args") or {}
             call_id = call["id"]
 
-            decision = gate.check(name, args)
+            # Security-tagged guardrail span captures the gate verdict per call.
+            with observability.guardrail(
+                "permission_gate", input={"tool": name, "args": args}
+            ):
+                decision = gate.check(name, args)
+                observability.update_current_span(
+                    output={
+                        "intent": decision.intent.value,
+                        "permission": decision.permission.value,
+                        "allowed": decision.allowed,
+                        "reason": decision.reason,
+                    }
+                )
+
             if not decision.allowed:
                 outputs.append(
                     ToolMessage(
@@ -132,6 +149,7 @@ async def build_agent(gate: PermissionGate):
 
 def parse_args(argv: list[str]) -> argparse.Namespace:
     parser = argparse.ArgumentParser(description="v3 guarded git-mcp agent")
+    parser.add_argument("--no-trace", action="store_true", help="disable Opik tracing even if OPIK_API_KEY is set")
     parser.add_argument("question", nargs="?", help="ask about the repo (omit to prompt)")
     parser.add_argument(
         "--yes",
@@ -148,6 +166,7 @@ def parse_args(argv: list[str]) -> argparse.Namespace:
 
 async def main() -> None:
     args = parse_args(sys.argv[1:])
+    tracing = observability.is_enabled() and not args.no_trace
 
     classifier = IntentClassifier(model=make_model())
     gate = PermissionGate(
@@ -160,10 +179,19 @@ async def main() -> None:
     if not question:
         question = input("Ask about the repo: ").strip()
 
+    tracer = observability.main_llm_tracer() if tracing else None
+    callbacks = [tracer] if tracer else []
+    config = {"callbacks": callbacks} if callbacks else {}
+
     app = await build_agent(gate)
-    result = await app.ainvoke({"messages": [{"role": "user", "content": question}]})
+    result = await app.ainvoke(
+        {"messages": [{"role": "user", "content": question}]}, config=config
+    )
     final = result["messages"][-1]
     print(getattr(final, "content", final))
+
+    if callbacks:
+        observability.flush()
 
 
 if __name__ == "__main__":

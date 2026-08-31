@@ -35,6 +35,48 @@ def test_get_branches(repo: Repo, tmp_path: Path):
     assert "main" in branches["local"]
 
 
+def test_git_diff_unstaged(repo: Repo, tmp_path: Path):
+    (tmp_path / "file.txt").write_text("hello world")
+    result = git_tools.git_diff(str(tmp_path))
+    assert "hello world" in result["diff"]
+    assert result["staged"] is False
+
+
+def test_git_diff_staged(repo: Repo, tmp_path: Path):
+    (tmp_path / "file.txt").write_text("hello world")
+    result = git_tools.git_diff(str(tmp_path), staged=True)
+    assert result["diff"] == ""  # nothing staged yet
+    repo.index.add(["file.txt"])
+    result = git_tools.git_diff(str(tmp_path), staged=True)
+    assert "hello world" in result["diff"]
+
+
+def test_git_diff_stat(repo: Repo, tmp_path: Path):
+    (tmp_path / "file.txt").write_text("hello world")
+    result = git_tools.git_diff(str(tmp_path), stat=True)
+    assert "file.txt" in result["diff"]
+
+
+def test_git_diff_between_commits(repo: Repo, tmp_path: Path):
+    head = repo.head.commit.hexsha
+    (tmp_path / "file.txt").write_text("hello world")
+    repo.index.add(["file.txt"])
+    repo.index.commit("second")
+    result = git_tools.git_diff(str(tmp_path), commit_a=head)
+    assert "hello world" in result["diff"]
+
+
+def test_git_diff_paths_filter(repo: Repo, tmp_path: Path):
+    (tmp_path / "b.txt").write_text("bbb")
+    repo.index.add(["file.txt", "b.txt"])
+    repo.index.commit("second")
+    (tmp_path / "file.txt").write_text("hello v2")
+    (tmp_path / "b.txt").write_text("bbb v2")
+    result = git_tools.git_diff(str(tmp_path), paths=["b.txt"])
+    assert "bbb v2" in result["diff"]
+    assert "hello v2" not in result["diff"]
+
+
 def test_create_commit(repo: Repo, tmp_path: Path):
     (tmp_path / "file.txt").write_text("hello world")
     result = git_tools.create_commit(str(tmp_path), message="update")

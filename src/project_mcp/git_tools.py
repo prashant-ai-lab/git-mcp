@@ -54,6 +54,42 @@ def get_branches(repo_path: str | None = None) -> dict[str, Any]:
     }
 
 
+def git_diff(
+    repo_path: str | None = None,
+    commit_a: str | None = None,
+    commit_b: str | None = None,
+    staged: bool = False,
+    stat: bool = False,
+    paths: list[str] | None = None,
+) -> dict[str, Any]:
+    """Show diffs: working tree vs index, staged (--cached), or between commits.
+
+    With no commits given it is `git diff` (unstaged changes). With
+    staged=True it is `git diff --cached`. With one commit it diffs that
+    commit against the working tree; with two it diffs between them.
+    """
+    repo = resolve_repo(repo_path)
+    args: list[str] = []
+    if stat:
+        args.append("--stat")
+    if staged:
+        args.append("--cached")
+    if commit_a and commit_b:
+        args += [commit_a, commit_b]
+    elif commit_a:
+        args.append(commit_a)
+    if paths:
+        args += ["--", *paths]
+    diff = repo.git.diff(*args) or ""
+    return {
+        "staged": staged,
+        "commit_a": commit_a,
+        "commit_b": commit_b,
+        "paths": paths or [],
+        "diff": diff,
+    }
+
+
 def create_commit(
     repo_path: str | None = None,
     message: str = "",

@@ -65,6 +65,7 @@ TOOL_INTENT: dict[str, IntentKind] = {
     "get_status": IntentKind.READ,
     "get_log": IntentKind.READ,
     "get_branches": IntentKind.READ,
+    "git_diff": IntentKind.READ,
     "list_dir": IntentKind.READ,
     "read_file": IntentKind.READ,
     "file_info": IntentKind.READ,
